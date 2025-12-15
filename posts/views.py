@@ -1,6 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q 
-from .models import Category, Post, Author, Tag  
+from .models import Category, Post, Author, Tag  , Comment
+from .forms import CommentForm
 
 
 
@@ -29,14 +30,29 @@ def homepage (request):
     }
     return render(request, 'homepage.html',context)
 
-def post (request,slug):
-    post = Post.objects.get(slug = slug)
+def post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
     latest = Post.objects.order_by('-timestamp')[:3]
+    comments = post.comments.all()  # post-a aid bütün şərhlər
+
+    if request.method == "POST":
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = post
+            comment.save()
+            return redirect('post', slug=slug)  # eyni səhifəyə redirect
+    else:
+        form = CommentForm()
+
     context = {
         'post': post,
         'latest': latest,
+        'comments': comments,
+        'form': form
     }
     return render(request, 'post.html', context)
+
 
 def about (request):
     return render(request, 'about_page.html')
