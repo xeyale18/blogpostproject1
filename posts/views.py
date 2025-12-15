@@ -1,6 +1,16 @@
 from django.shortcuts import render
 from django.db.models import Q 
-from .models import Category, Post, Author
+from .models import Category, Post, Author, Tag  
+
+
+
+def tags_list(request):
+    tags = Tag.objects.all()
+    context = {
+        'tags': tags
+    }
+    return render(request, 'tags_list.html', context)
+
 
 def get_author(user):
     qs = Author.objects.filter(user=user)
